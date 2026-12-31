@@ -34,7 +34,7 @@ const AdminExperience = () => {
 
   const getEmptyForm = () => {
     if (activeSubTab === 'internships') {
-      return { role: '', company: '', duration: '', description: '' };
+      return { role: '', company: '', duration: '', description: '', link: '' };
     } else if (activeSubTab === 'certifications') {
       return { name: '', organization: '', date: '', link: '' };
     } else {
@@ -95,6 +95,7 @@ const AdminExperience = () => {
           <Input id="role" label="Role" value={formData.role || ''} onChange={handleInputChange} required />
           <Input id="company" label="Company" value={formData.company || ''} onChange={handleInputChange} required />
           <Input id="duration" label="Duration" value={formData.duration || ''} onChange={handleInputChange} required />
+          <Input id="link" label="Certificate URL (optional)" value={formData.link || ''} onChange={handleInputChange} />
           <Input id="description" label="Description" value={formData.description || ''} onChange={handleInputChange} required type="textarea" />
         </>
       );

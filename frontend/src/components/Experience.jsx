@@ -118,8 +118,7 @@ const Experience = () => {
                               {item.title || item.name || item.role}
                             </h3>
 
-                            {/* 🔥 FIXED CLICK */}
-                            {(activeTab === 'Internships' || activeTab === 'Certifications') && (
+                            {(activeTab === 'Internships' || activeTab === 'Certifications') && item.link && (
                               <FiExternalLink
                                 size={18}
                                 style={{ cursor: 'pointer' }}
