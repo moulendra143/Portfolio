@@ -18,7 +18,9 @@ const Skills = () => {
         const grouped = {
           'Frontend': [],
           'Backend': [],
-          'AI & ML': [],
+          'Database': [],
+          'CS Fundamentals': [],
+          'AI': [],
           'Tools': []
         };
 
