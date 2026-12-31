@@ -6,6 +6,17 @@ import Button from '../Button';
 import Input from '../Input';
 import Loader from '../Loader';
 
+// The server accepts 10 MB, and encoding the PDF for upload adds a third
+const MAX_PDF_MB = 7;
+
+const saveErrorMessage = (err) => {
+  const status = err.response?.status;
+  if (!status) return 'Could not reach the server. Check your connection and try again.';
+  if (status === 401 || status === 403) return 'Your login has expired. Log out, log in again, then retry.';
+  if (status === 413) return `The PDF is too large. Use a file under ${MAX_PDF_MB} MB.`;
+  return `Failed to save resume (server error ${status}). Please try again.`;
+};
+
 const AdminResumes = () => {
   const [resumes, setResumes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,36 +49,56 @@ const AdminResumes = () => {
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
+      const reject = (message) => {
+        alert(message);
+        e.target.value = '';
+      };
       if (file.type !== 'application/pdf') {
-        alert('Please upload a PDF file.');
+        reject('Please upload a PDF file.');
+        return;
+      }
+      if (file.size > MAX_PDF_MB * 1024 * 1024) {
+        reject(`The PDF is too large. Use a file under ${MAX_PDF_MB} MB.`);
         return;
       }
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onload = () => {
         setFormData((prev) => ({ ...prev, fileData: reader.result }));
+      };
+      reader.onerror = () => {
+        reject('Could not read this file. If it is in OneDrive, open it once so it downloads, then try again.');
       };
       reader.readAsDataURL(file);
     }
   };
 
+  const deactivateOthers = async (activeId) => {
+    for (const r of resumes) {
+      if (r.active && r.id !== activeId) {
+        await api.put(`/resumes/${r.id}`, { ...r, active: false });
+      }
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    
-    // Auto-deactivate others if this one is set to active
-    if (formData.active) {
-       for (const r of resumes) {
-           if (r.active && r.id !== editingId) {
-               await api.put(`/resumes/${r.id}`, { ...r, active: false });
-           }
-       }
+    if (!formData.fileData) {
+      alert('Please choose your resume PDF first.');
+      return;
     }
+    setLoading(true);
 
     try {
+      let savedId = editingId;
       if (editingId) {
         await api.put(`/resumes/${editingId}`, formData);
       } else {
-        await api.post('/resumes', formData);
+        const res = await api.post('/resumes', formData);
+        savedId = res.data.id;
+      }
+      // After saving, so a failed upload never leaves the site without a resume
+      if (formData.active) {
+        await deactivateOthers(savedId);
       }
       setIsFormOpen(false);
       setEditingId(null);
@@ -75,8 +106,8 @@ const AdminResumes = () => {
       fetchResumes();
     } catch (err) {
       console.error(err);
-      alert('Failed to save resume. Please check your inputs and try again.');
-      setLoading(false);
+      alert(saveErrorMessage(err));
+      fetchResumes();
     }
   };
 
@@ -102,18 +133,13 @@ const AdminResumes = () => {
   const handleSetActive = async (resumeToActivate) => {
       setLoading(true);
       try {
-        // Deactivate all others
-        for (const r of resumes) {
-            if (r.active && r.id !== resumeToActivate.id) {
-                await api.put(`/resumes/${r.id}`, { ...r, active: false });
-            }
-        }
-        // Activate target
         await api.put(`/resumes/${resumeToActivate.id}`, { ...resumeToActivate, active: true });
+        await deactivateOthers(resumeToActivate.id);
         fetchResumes();
       } catch(err) {
           console.error(err);
-          setLoading(false);
+          alert(saveErrorMessage(err));
+          fetchResumes();
       }
   }
 
@@ -123,7 +149,7 @@ const AdminResumes = () => {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem' }}>
         <h2 style={{ fontFamily: 'var(--font-display)' }}>Manage Resumes</h2>
-        <Button variant="primary" onClick={() => { setIsFormOpen(!isFormOpen); setEditingId(null); setFormData({ title: '', fileData: '', active: false }); }}>
+        <Button variant="primary" onClick={() => { setIsFormOpen(!isFormOpen); setEditingId(null); setFormData({ title: '', fileData: '', active: !resumes.some(r => r.active) }); }}>
           <FiPlus /> {isFormOpen ? 'Close Form' : 'Add Resume PDF'}
         </Button>
       </div>

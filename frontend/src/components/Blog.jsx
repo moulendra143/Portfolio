@@ -4,6 +4,7 @@ import { FiArrowRight } from 'react-icons/fi';
 import Card from './Card';
 import Loader from './Loader';
 import api from '../services/api';
+import sortNewestFirst from '../utils/sortNewestFirst';
 import styles from './Blog.module.css';
 
 const Blog = () => {
@@ -14,7 +15,7 @@ const Blog = () => {
     const fetchBlogs = async () => {
       try {
         const res = await api.get('/blogs');
-        setBlogs(res.data);
+        setBlogs(sortNewestFirst(res.data));
       } catch (err) {
         console.error('Failed to fetch blogs', err);
       } finally {

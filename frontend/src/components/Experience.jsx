@@ -4,6 +4,7 @@ import { FiBriefcase, FiAward, FiStar, FiExternalLink, FiX } from 'react-icons/f
 import Card from './Card';
 import Loader from './Loader';
 import api from '../services/api';
+import sortNewestFirst from '../utils/sortNewestFirst';
 import styles from './Experience.module.css';
 
 const Experience = () => {
@@ -34,9 +35,9 @@ const Experience = () => {
         console.log("Internships API:", intRes.data); // 🔥 DEBUG
 
         setExperienceData({
-          Internships: intRes.data,
-          Certifications: certRes.data,
-          Achievements: achRes.data
+          Internships: sortNewestFirst(intRes.data),
+          Certifications: sortNewestFirst(certRes.data),
+          Achievements: sortNewestFirst(achRes.data)
         });
       } catch (err) {
         console.error('Failed to fetch experience data', err);

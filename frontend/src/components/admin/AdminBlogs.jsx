@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FiEdit2, FiTrash2, FiPlus } from 'react-icons/fi';
 import api from '../../services/api';
+import sortNewestFirst from '../../utils/sortNewestFirst';
 import Card from '../Card';
 import Button from '../Button';
 import Input from '../Input';
@@ -22,7 +23,7 @@ const AdminBlogs = () => {
   const fetchBlogs = async () => {
     try {
       const res = await api.get('/blogs');
-      setBlogs(res.data);
+      setBlogs(sortNewestFirst(res.data));
     } catch (err) {
       console.error(err);
     } finally {

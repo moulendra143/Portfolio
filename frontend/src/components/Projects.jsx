@@ -5,6 +5,7 @@ import Card from './Card';
 import styles from './Projects.module.css';
 
 import api from '../services/api';
+import sortNewestFirst from '../utils/sortNewestFirst';
 import Loader from './Loader';
 
 const Projects = () => {
@@ -15,7 +16,7 @@ const Projects = () => {
     const fetchProjects = async () => {
       try {
         const res = await api.get('/projects');
-        setProjects(res.data);
+        setProjects(sortNewestFirst(res.data));
       } catch (err) {
         console.error('Error fetching projects:', err);
       } finally {
