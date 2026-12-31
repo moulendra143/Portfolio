@@ -28,7 +28,7 @@ public class AboutController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<About> createOrUpdateAbout(@RequestBody About about) {
         try {
             List<About> abouts = aboutRepository.findAll();

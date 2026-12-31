@@ -2,6 +2,7 @@ package com.portfolio.backend.controller;
 
 import com.portfolio.backend.model.Internship;
 import com.portfolio.backend.repository.InternshipRepository;
+import com.portfolio.backend.util.SiteLinks;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,16 +23,12 @@ public class InternshipController {
     @GetMapping
     public List<Internship> getAllInternships() {
         List<Internship> internships = internshipRepository.findAll();
-        internships.forEach(item -> {
-            if (item.getLink() != null && item.getLink().contains("localhost:8080")) {
-                item.setLink(item.getLink().replace("localhost:8080", "13.49.252.198:8080"));
-            }
-        });
+        internships.forEach(item -> item.setLink(SiteLinks.toRelative(item.getLink())));
         return internships;
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Internship> createInternship(@RequestBody Internship internship) {
         try {
             Internship _internship = internshipRepository.save(internship);
@@ -42,7 +39,7 @@ public class InternshipController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Internship> updateInternship(@PathVariable("id") long id,
             @RequestBody Internship internship) {
         Optional<Internship> internshipData = internshipRepository.findById(id);
@@ -53,6 +50,7 @@ public class InternshipController {
             _internship.setRole(internship.getRole());
             _internship.setDuration(internship.getDuration());
             _internship.setDescription(internship.getDescription());
+            _internship.setLink(internship.getLink());
             return new ResponseEntity<>(internshipRepository.save(_internship), HttpStatus.OK);
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -60,7 +58,7 @@ public class InternshipController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<HttpStatus> deleteInternship(@PathVariable("id") long id) {
         try {
             internshipRepository.deleteById(id);

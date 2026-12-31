@@ -2,6 +2,7 @@ package com.portfolio.backend.controller;
 
 import com.portfolio.backend.model.Certification;
 import com.portfolio.backend.repository.CertificationRepository;
+import com.portfolio.backend.util.SiteLinks;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,11 +23,7 @@ public class CertificationController {
     @GetMapping
     public List<Certification> getAllCertifications() {
         List<Certification> certifications = certificationRepository.findAll();
-        certifications.forEach(item -> {
-            if (item.getLink() != null && item.getLink().contains("localhost:8080")) {
-                item.setLink(item.getLink().replace("localhost:8080", "13.49.252.198:8080"));
-            }
-        });
+        certifications.forEach(item -> item.setLink(SiteLinks.toRelative(item.getLink())));
         return certifications;
     }
 

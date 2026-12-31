@@ -3,15 +3,18 @@ package com.portfolio.backend.controller;
 import com.portfolio.backend.model.Resume;
 import com.portfolio.backend.repository.ResumeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.List;
 
 @CrossOrigin(origins = "*")
@@ -24,12 +27,14 @@ public class ResumeController {
 
     // ✅ Add new resume
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Resume> addResume(@RequestBody Resume resume) {
         return ResponseEntity.ok(resumeRepository.save(resume));
     }
 
     // ✅ Update existing resume
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Resume> updateResume(@PathVariable Long id, @RequestBody Resume resumeDetails) {
         return resumeRepository.findById(id).map(resume -> {
             resume.setTitle(resumeDetails.getTitle());
@@ -41,6 +46,7 @@ public class ResumeController {
 
     // ✅ Delete resume
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteResume(@PathVariable Long id) {
         if (resumeRepository.existsById(id)) {
             resumeRepository.deleteById(id);
@@ -77,6 +83,16 @@ public ResponseEntity<Resource> downloadResume() {
         }
 
         String filePath = activeResumes.get(0).getFileData();
+
+        // Resumes uploaded in the admin page are stored as "data:application/pdf;base64,..."
+        if (filePath.startsWith("data:")) {
+            byte[] pdf = Base64.getDecoder().decode(filePath.substring(filePath.indexOf(',') + 1));
+            return ResponseEntity.ok()
+                    .header("Content-Disposition", "attachment; filename=resume.pdf")
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .body(new ByteArrayResource(pdf));
+        }
+
         // "/uploads/DUDDUGUNTA_MOULENDRA_REDDY.pdf"
 
         // 🔥 REMOVE "/uploads/" from DB path

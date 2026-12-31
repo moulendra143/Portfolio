@@ -18,9 +18,6 @@ dist-ssr/
 .env
 .eslintcache
 
-# Docker
-.dockerignore
-
 # IDEs
 .vscode/
 .idea/

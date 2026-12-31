@@ -2,6 +2,7 @@ package com.portfolio.backend.controller;
 
 import com.portfolio.backend.model.Achievement;
 import com.portfolio.backend.repository.AchievementRepository;
+import com.portfolio.backend.util.SiteLinks;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,15 +23,7 @@ public class AchievementController {
     @GetMapping
     public List<Achievement> getAllAchievements() {
         List<Achievement> achievements = achievementRepository.findAll();
-        achievements.forEach(item -> {
-            if (item.getLink() != null) {
-                String link = item.getLink();
-                link = link.replace("localhost:8080", "13.49.252.198:8080")
-                           .replace("127.0.0.1:8080", "13.49.252.198:8080")
-                           .replace("localhost", "13.49.252.198");
-                item.setLink(link);
-            }
-        });
+        achievements.forEach(item -> item.setLink(SiteLinks.toRelative(item.getLink())));
         return achievements;
     }
 

@@ -1,8 +1,8 @@
 # Build stage
-FROM node:18-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 COPY . .
 # The API URL will be injected during build or via Nginx proxy
 ARG VITE_API_BASE_URL

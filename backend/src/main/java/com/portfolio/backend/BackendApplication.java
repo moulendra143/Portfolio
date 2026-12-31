@@ -1,6 +1,7 @@
 
 package com.portfolio.backend;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.CommandLineRunner;
@@ -16,22 +17,23 @@ public class BackendApplication {
     }
 
     @Bean
-    public CommandLineRunner initData(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public CommandLineRunner initData(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                                      @Value("${admin.initial-password:}") String initialPassword) {
         return args -> {
-            if (userRepository.findByUsername("admin").isEmpty()) {
-                User admin = new User();
-                admin.setUsername("admin");
-                admin.setPassword(passwordEncoder.encode("mouli@123"));
-                admin.setRole("ADMIN");
-                userRepository.save(admin);
-                System.out.println("Default admin user created: admin / mouli@123");
-            } else {
-                userRepository.findByUsername("admin").ifPresent(admin -> {
-                    admin.setPassword(passwordEncoder.encode("mouli@123"));
-                    userRepository.save(admin);
-                    System.out.println("Admin password updated to: mouli@123");
-                });
+            // Only create the admin once. An existing admin password is never changed at startup.
+            if (userRepository.findByUsername("admin").isPresent()) {
+                return;
             }
+            if (initialPassword.isBlank()) {
+                System.err.println("No admin user exists. Set ADMIN_INITIAL_PASSWORD to create one.");
+                return;
+            }
+            User admin = new User();
+            admin.setUsername("admin");
+            admin.setPassword(passwordEncoder.encode(initialPassword));
+            admin.setRole("ADMIN");
+            userRepository.save(admin);
+            System.out.println("Initial admin user created.");
         };
     }
 }

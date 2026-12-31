@@ -2,6 +2,7 @@ package com.portfolio.backend.controller;
 
 import com.portfolio.backend.model.Project;
 import com.portfolio.backend.repository.ProjectRepository;
+import com.portfolio.backend.util.SiteLinks;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,14 +23,7 @@ public class ProjectController {
     @GetMapping
     public List<Project> getAllProjects() {
         List<Project> projects = projectRepository.findAll();
-        projects.forEach(item -> {
-            if (item.getLiveLink() != null && item.getLiveLink().contains("localhost:8080")) {
-                item.setLiveLink(item.getLiveLink().replace("localhost:8080", "13.49.252.198:8080"));
-            }
-            if (item.getGithubLink() != null && item.getGithubLink().contains("localhost:8080")) {
-                item.setGithubLink(item.getGithubLink().replace("localhost:8080", "13.49.252.198:8080"));
-            }
-        });
+        projects.forEach(this::cleanLinks);
         return projects;
     }
 
@@ -38,6 +32,7 @@ public class ProjectController {
         Optional<Project> projectData = projectRepository.findById(id);
 
         if (projectData.isPresent()) {
+            cleanLinks(projectData.get());
             return new ResponseEntity<>(projectData.get(), HttpStatus.OK);
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -45,7 +40,7 @@ public class ProjectController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Project> createProject(@RequestBody Project project) {
         try {
             Project _project = projectRepository.save(project);
@@ -56,7 +51,7 @@ public class ProjectController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Project> updateProject(@PathVariable("id") long id, @RequestBody Project project) {
         Optional<Project> projectData = projectRepository.findById(id);
 
@@ -74,7 +69,7 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<HttpStatus> deleteProject(@PathVariable("id") long id) {
         try {
             projectRepository.deleteById(id);
@@ -82,5 +77,10 @@ public class ProjectController {
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private void cleanLinks(Project project) {
+        project.setLiveLink(SiteLinks.toRelative(project.getLiveLink()));
+        project.setGithubLink(SiteLinks.toRelative(project.getGithubLink()));
     }
 }

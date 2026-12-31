@@ -50,7 +50,7 @@ const Experience = () => {
 
   // ✅ FIXED HANDLER
   const handlePreview = (item) => {
-    let link = item.link || item.file || item.url; 
+    const link = item.link || item.file || item.url; 
 
     if (!link) {
       console.warn("Missing link for item:", item);
@@ -58,15 +58,6 @@ const Experience = () => {
       return;
     }
 
-    // 🔥 FIX V3: Replace localhost with actual server hostname if found
-    const currentHost = window.location.hostname;
-    if (link && (link.includes('localhost') || link.includes('127.0.0.1'))) {
-        link = link.replace(/localhost:8080/g, `${currentHost}:8080`)
-                   .replace(/127\.0\.0\.1:8080/g, `${currentHost}:8080`)
-                   .replace(/localhost/g, currentHost); // Catch-all
-    }
-
-    console.log("FIX_V3_APPLIED: Opening", link); 
     setPreviewLink(link);
   };
 

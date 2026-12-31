@@ -30,7 +30,9 @@ public class UserDetailsImpl implements UserDetails {
     }
 
     public static UserDetailsImpl build(User user) {
-        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(user.getRole()));
+        // hasRole('ADMIN') needs "ROLE_ADMIN"; the users table may hold either form
+        String role = user.getRole().startsWith("ROLE_") ? user.getRole() : "ROLE_" + user.getRole();
+        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(role));
 
         return new UserDetailsImpl(
                 user.getId(),

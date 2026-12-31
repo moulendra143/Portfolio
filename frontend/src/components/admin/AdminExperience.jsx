@@ -35,7 +35,7 @@ const AdminExperience = () => {
     if (activeSubTab === 'internships') {
       return { role: '', company: '', duration: '', description: '' };
     } else if (activeSubTab === 'certifications') {
-      return { name: '', issuer: '', date: '', credentialUrl: '' };
+      return { name: '', organization: '', date: '', link: '' };
     } else {
       return { title: '', description: '', date: '', icon: '' };
     }
@@ -101,9 +101,9 @@ const AdminExperience = () => {
       return (
         <>
           <Input id="name" label="Certification Name" value={formData.name || ''} onChange={handleInputChange} required />
-          <Input id="issuer" label="Issuer" value={formData.issuer || ''} onChange={handleInputChange} required />
+          <Input id="organization" label="Issuer" value={formData.organization || ''} onChange={handleInputChange} required />
           <Input id="date" label="Date" value={formData.date || ''} onChange={handleInputChange} required />
-          <Input id="credentialUrl" label="Credential URL" value={formData.credentialUrl || ''} onChange={handleInputChange} />
+          <Input id="link" label="Credential URL" value={formData.link || ''} onChange={handleInputChange} />
         </>
       );
     } else {
@@ -169,7 +169,7 @@ const AdminExperience = () => {
               <div>
                 <h3 style={{ margin: '0 0 0.5rem 0' }}>{item.role || item.name || item.title}</h3>
                 <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                  {item.company || item.issuer || item.date} {item.duration && `| ${item.duration}`}
+                  {item.company || item.organization || item.date} {item.duration && `| ${item.duration}`}
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
