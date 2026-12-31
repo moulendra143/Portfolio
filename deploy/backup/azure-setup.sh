@@ -32,7 +32,8 @@ az storage account blob-service-properties update -g "$GROUP" --account-name "$A
   --enable-container-delete-retention true --container-delete-retention-days 30 -o none
 az storage container-rm create -g "$GROUP" --storage-account "$ACCOUNT" -n db --public-access off -o none
 
-PRINCIPAL="$(az vm identity assign -g "$VM_GROUP" -n "$VM" --query systemAssignedIdentity -o tsv)"
+az vm identity assign -g "$VM_GROUP" -n "$VM" -o none
+PRINCIPAL="$(az vm show -g "$VM_GROUP" -n "$VM" --query identity.principalId -o tsv)"
 SCOPE="$(az storage account show -g "$GROUP" -n "$ACCOUNT" --query id -o tsv)/blobServices/default/containers/db"
 for attempt in 1 2 3 4 5 6; do   # a new identity can take a minute to appear
   az role assignment create --assignee-object-id "$PRINCIPAL" --assignee-principal-type ServicePrincipal \
